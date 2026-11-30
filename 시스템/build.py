@@ -609,6 +609,9 @@ MIN_SCENE = {'streaks': 3.4, 'table': 3.2, 'verdict': 3.0, 'shift': 2.6, 'versus
 
 SUB_MAX = 16   # 자막 한 줄 최대 글자 수(공백 포함, 한글 기준)
 
+WRAP_AFTER = {'중', '중엔', '중에', '중에선', '모두', '동안', '대신', '명', '개', '경기', '이닝', '만한', '출신', '총액', '뜻이', '앨런도'}
+WRAP_KEEP = []   # 콘티 'subKeep'(나누지 않을 말 묶음: 선수 이름 등) — render() 에서 채움
+WRAP_BOUND = {'다른', '일본인', '새', '우리', '첫', '옛', '한', '두', '세', '네', '그', '이', '저', '온', '본', '총', '약', '최고', '모두', '더', '못', '안', '잘', '다', '바로', '좌완', '우완', '타자', '투수', '일본', '대체', '정식', '육성', '평균자책점', '타율', '홈런', '외국인', '아시아쿼터'}
 def wrap2(text):
     """자막을 최대 2줄로. 이미 줄바꿈이 있으면 각 줄이 길지 않은지 확인하고, 없으면 띄어쓰기에서 균형 있게 나눈다"""
     text = text.strip()
@@ -621,6 +624,16 @@ def wrap2(text):
     for k in range(1, len(words)):
         a, b = ' '.join(words[:k]), ' '.join(words[k:])
         d = abs(len(a) - len(b)) + (100 if max(len(a), len(b)) > SUB_MAX else 0)
+        # 11/30 21:25 사용자 '새 투수인데 새랑 투수랑 다른 줄에 있으면 어떡하니': 꾸미는 한 낱말(새·우리·첫…) 뒤에서는 줄을 바꾸지 않고,
+        #   조사·어미로 끝나는 낱말 뒤(덩어리 끝)에서 바꾸는 쪽을 고른다
+        pw = words[k - 1]
+        nw = words[k]
+        if pw in WRAP_BOUND or (len(pw) == 1 and pw not in ('자,',)) or nw in WRAP_AFTER: d += 30
+        elif (re.search(r'\d+(만|억)$', pw) and re.match(r'(\d+천 )?(\d*천|달러|원)', nw)) or (re.search(r'\d+천$', pw) and re.match(r'(달러|원)', nw)): d += 120   # 180만 / 달러 ✗
+        elif re.search(r'\d+월$', pw) and re.match(r'\d+일', nw): d += 120   # 8월 / 1일 ✗
+        elif any((pw + ' ' + nw) in ph or ph in (pw + ' ' + nw) for ph in WRAP_KEEP): d += 120   # 이름(가나쿠보 유토)·묶음말은 안 나눈다
+        elif re.search(r'(뺀|친|온|진|긴|둔|린|찍은|던진|다친|생긴|라는|하는|않은|던|만한|빠진|남긴)$', pw): d += 15   # 꾸미는 말(관형형) 뒤
+        elif re.search(r'(은|는|이|가|을|를|에|에서|엔|에선|도|와|과|고|며|면|서|요|만|,)$', pw): d -= 2
         if d < bestd: best, bestd = (a, b), d
     return '\n'.join(best) if best else flat
 
@@ -633,7 +646,7 @@ def sub_pieces(line):
 def silence(name, sec):
     run(['ffmpeg', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', f'{sec:.3f}', name])
 
-def compress_pauses(path, pmax, thr_db=-38.0):
+def compress_pauses(path, pmax, thr_db=-38.0, caps=None):
     """10/8 사용자("말과 말 사이에 텀이 너무 길어, 전체적으로 짧게"): 줄 음성(t*.wav) 안의 쉼이 pmax 초보다 길면 가운데를 잘라 pmax 만 남긴다.
     10ms RMS 가 thr_db 아래인 구간을 쉼으로 본다(줄 앞뒤 쉼은 그대로). 자른 자리마다 5ms 크로스페이드.
     돌려주는 값 = [(자르기 전 시각, 잘라 낸 길이)] — 호흡 경계(segs) 시각을 같은 만큼 당기는 데 쓴다."""
@@ -658,7 +671,16 @@ def compress_pauses(path, pmax, thr_db=-38.0):
             runs.append((k, j)); k = j
         else: k += 1
     keep = int(pmax / 0.01)
-    cuts = [(a + keep // 2, b - (keep - keep // 2)) for a, b in runs if b - a > keep]
+    # 11/30 21:08 사용자 '고쳐'(이어 읽기 '/+' 자리에서 타입캐스트가 0.2~0.3초 쉼: '다쳐서/더 던지지'·'내보내고/블레인을'):
+    #   caps = [(시각, 남길 쉼)] — 그 시각 ±0.15초 안의 쉼은 pmax 대신 그 길이만 남긴다(다시 합성 없이)
+    def _keep(a, b):
+        for t_, c_ in (caps or []):
+            if a - 15 <= t_ * 100 <= b + 15: return int(c_ / 0.01)
+        return keep
+    cuts = []
+    for a, b in runs:
+        k_ = _keep(a, b)
+        if b - a > k_: cuts.append((a + k_ // 2, b - (k_ - k_ // 2)))
     if not cuts: return []
     xf = int(sr * 0.005); out, prev, rem = [], 0, []
     for a, b in cuts:
@@ -743,6 +765,7 @@ def render(ep, ep_path):
     # 9/21: 음성 폴더는 콘티 이름으로 정한다 — current.txt(마지막 prep) 를 따르면 다른 편 음성이 붙는다(하현승⑥에 드래프트 편 음성이 들어간 사고)
     io.open(W('current.txt'), 'w', encoding='utf-8').write(ep_key(ep_path))
     global GAP_OVERRIDE; GAP_OVERRIDE = ep.get('gapScale')
+    WRAP_KEEP[:] = list(ep.get('subKeep') or [])   # 11/30 21:25 자막 줄바꿈에서 나누지 않을 말
     lines = ep['lines']; N = len(lines)
     spd = float(cfg_get('SPEED', '1.12'))   # 말 자체 배속(9/14 "말은 빠르되 문단 사이 텀은 적절히" → 기본 1.12). 타입캐스트는 1.0x 로 뽑고 여기서 올린다. 설정.txt SPEED 로 조절
     # 9/18: 편마다 다르게 하고 싶을 때는 콘티에 "speed": 1.30 (설정.txt 는 건드리지 않는다).
@@ -793,8 +816,23 @@ def render(ep, ep_path):
             cut(ss, d); warns.append(f'{i:02d} 끝 여운 보존')
         comp[i] = []
         pm = lines[i].get('pauseMax', ep.get('pauseMax'))   # 10/13: 줄에 pauseMax 를 주면 그 줄만 다르게(훅 "돋았습니다.. / " 텀은 남기게)
-        if pm and not lines[i].get('rate'):   # 10/8: 줄 안 쉼 줄이기(구독 멘트처럼 rate 지정 줄은 그대로)
-            comp[i] = compress_pauses(dst, float(pm))
+        jcaps = []
+        jpm = lines[i].get('joinPauseMax', ep.get('joinPauseMax'))   # 11/30 21:08: '/+'(이어 읽기) 자리 쉼 상한
+        if jpm is not None and not lines[i].get('rate'):
+            try:
+                segf_ = VW(f'{i:02d}.segs.json')
+                nsegs = [x_.strip() for x_ in lines[i]['narr'].split('/') if x_.strip()]
+                if len(nsegs) > 1 and os.path.exists(segf_):
+                    sg_ = json.load(open(segf_))
+                    if len(sg_.get('durs') or []) == len(nsegs):
+                        acc_ = 0.0
+                        for k_, d_ in enumerate(sg_['durs']):
+                            if k_ > 0 and nsegs[k_].startswith('+'): jcaps.append((max(0, acc_ - ss) / rate, float(jpm)))
+                            acc_ += d_ + sg_.get('pause', 0.0)
+            except Exception as e_:
+                jcaps = []; print(f'  {i:02d} 이어 읽기 쉼 줄이기 건너뜀:', e_)
+        if (pm or jcaps) and not lines[i].get('rate'):   # 10/8: 줄 안 쉼 줄이기(구독 멘트처럼 rate 지정 줄은 그대로)
+            comp[i] = compress_pauses(dst, float(pm or 9), caps=jcaps)
             if comp[i]: warns.append(f"{i:02d} 쉼 {len(comp[i])}곳 줄임(-{sum(r for _, r in comp[i]):.2f}s)")
         ins[i] = []
         spm = lines[i].get('sentPauseMin', ep.get('sentPauseMin'))   # 11/14: 줄 가운데 문장 끝 쉼의 최소 길이(초) — 콘티에 있을 때만
@@ -886,8 +924,14 @@ def render(ep, ep_path):
                     b = min(sp_end, starts_k[k + 1] - SUBLEAD) if k + 1 < len(pieces) else sp_end
                     items.append([a, b, pc])
                 # 너무 짧게(0.45초 미만) 스쳐 가는 조각은 앞 조각과 합쳐 보여준다(깜빡임 방지)
-                merged = []
+                # 11/30 21:20 사용자 '자막 왜 같은 말이 나눠서 두 번 나와?': 같은 글 조각을 먼저 한 덩어리로 묶은 뒤에 짧은 조각 합치기를 한다
+                #   (전에는 '전원을'(짧은 호흡)이 앞 자막에 붙어 'A B' 가 뜬 다음, 같은 B 가 또 떴다)
+                grp = []
                 for it in items:
+                    if grp and it[2] == grp[-1][2]: grp[-1] = [grp[-1][0], it[1], it[2]]
+                    else: grp.append(list(it))
+                merged = []
+                for it in grp:
                     if merged and not lines[i].get('noMerge') and (it[1] - it[0] < 0.45 or merged[-1][1] - merged[-1][0] < 0.45):   # 11/5 롱폼 순위 공개 줄('8위는')은 짧아도 따로 보인다
                         merged[-1] = [merged[-1][0], it[1], wrap2(merged[-1][2].replace('\n', ' ') + ' ' + it[2].replace('\n', ' '))]
                     else: merged.append(it)
