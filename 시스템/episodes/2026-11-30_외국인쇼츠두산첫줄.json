@@ -1,0 +1,32 @@
+{
+ "theme": "doc",
+ "date": "2026-11-30",
+ "gameDate": "2026-11-30",
+ "series": "야구롱폼",
+ "focusTeam": "KBO",
+ "speed": 1.0,
+ "ttsApi": true,
+ "ttsVoice": "A",
+ "ttsWhole": false,
+ "ttsTempo": 1.2,
+ "ttsTempoSlow": 1.15,
+ "rev": "1130-meok-shorts",
+ "topic": "역대최악외국인쇼츠",
+ "gapScale": 0.5,
+ "pauseMax": 0.45,
+ "sentPauseMin": 0.4,
+ "clausePauseMin": 0.3,
+ "ttsCharsOk": 7000,
+ "voiceOnly": true,
+ "mascot": false,
+ "source": "쇼츠 두산 편 첫 줄(11/30 15:00 사용자: 설명 없이 MVP까지 받았었죠로 시작)",
+ "ttsEmotion": "tonedown",
+ "ttsIntensity": 0.4,
+ "thumb": {},
+ "lines": [
+  {
+   "narr": "두산에는 / 바로 전해에 / 리그를 씹어 먹은 / +투수가 있었어요",
+   "gapAfter": 0.3
+  }
+ ]
+}

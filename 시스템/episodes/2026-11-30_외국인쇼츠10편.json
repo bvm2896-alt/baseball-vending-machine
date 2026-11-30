@@ -1,0 +1,76 @@
+{
+ "theme": "doc",
+ "date": "2026-11-30",
+ "gameDate": "2026-11-30",
+ "series": "야구롱폼",
+ "focusTeam": "KBO",
+ "speed": 1.0,
+ "ttsApi": true,
+ "ttsVoice": "A",
+ "ttsWhole": false,
+ "ttsTempo": 1.2,
+ "ttsTempoSlow": 1.15,
+ "rev": "1130-meok-shorts",
+ "topic": "역대최악외국인쇼츠",
+ "gapScale": 0.5,
+ "pauseMax": 0.45,
+ "sentPauseMin": 0.4,
+ "clausePauseMin": 0.3,
+ "ttsCharsOk": 7000,
+ "voiceOnly": true,
+ "mascot": false,
+ "source": "쇼츠 새 줄 8개(음성만) — claude/외국인먹튀-쇼츠-1130.md",
+ "ttsEmotion": "tonedown",
+ "ttsIntensity": 0.4,
+ "thumb": {},
+ "lines": [
+  {
+   "narr": "구단별 역대 최악의 외국인 순위는 / 아래 관련 영상에서 볼 수 있어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천이십이년 / 두산 미란다는 / 엠브이피를 받은 / +바로 다음 해 / 한 번도 못 이기고 / +방출됐어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천십구년 / 엔씨 버틀러는 / 볼넷을 내주고 / 글러브를 / +발로 걷어찼어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천이십삼년 / 한화 버치 스미스는 / 개막전 / +한 경기만 던지고 / +한화를 떠났어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천십칠년 / 넥센 오설리반은 / 구단 역대 / +가장 비싼 외국인이었는데 / 한 달 만에 / +방출됐어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천이십이년 / 엘지 리오 루이즈는 / 두 달도 안 돼서 / +방출됐어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천이십삼년 / 롯데 구드럼은 / 홈런도 없고 / 믿었던 수비까지 / +흔들렸어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "열 명의 순위 전체는 / 아래 관련 영상에서 / +풀영상으로 볼 수 있어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천이십이년 / 기아 로니 윌리엄스는 / 열 경기만 던지고 / +방출됐어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천이십이년 / 에스에스지는 / 이반 노바를 내보내고 나서야 / +우승했어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천십오년 / 케이티 필 / 어윈은 / 창단 첫 개막전 선발이었는데 / 일 승만 거뒀어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "이천십칠년 / 삼성 앤서니 레나도는 / 부상만 두 번 당하고 / 이 승으로 끝났어요",
+   "gapAfter": 0.3
+  }
+ ]
+}

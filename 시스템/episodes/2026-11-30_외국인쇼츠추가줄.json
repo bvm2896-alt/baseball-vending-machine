@@ -1,0 +1,72 @@
+{
+ "theme": "doc",
+ "date": "2026-11-30",
+ "gameDate": "2026-11-30",
+ "series": "야구롱폼",
+ "focusTeam": "KBO",
+ "speed": 1.0,
+ "ttsApi": true,
+ "ttsVoice": "A",
+ "ttsWhole": false,
+ "ttsTempo": 1.2,
+ "ttsTempoSlow": 1.15,
+ "rev": "1130-meok-shorts",
+ "topic": "역대최악외국인쇼츠",
+ "gapScale": 0.5,
+ "pauseMax": 0.45,
+ "sentPauseMin": 0.4,
+ "clausePauseMin": 0.3,
+ "ttsCharsOk": 7000,
+ "voiceOnly": true,
+ "mascot": false,
+ "source": "쇼츠 추가 줄 11개(두산 첫 줄 + 편마다 몇 위일까요) — 11/30 15:04 사용자",
+ "ttsEmotion": "tonedown",
+ "ttsIntensity": 0.4,
+ "thumb": {},
+ "lines": [
+  {
+   "narr": "두산에는 / 바로 전해에 / 리그를 씹어 먹은 / +투수가 있었어요",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "미란다는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "버틀러는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "스미스는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "오설리반은 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "루이즈는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "구드럼은 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "로니는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "노바는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "어윈은 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  },
+  {
+   "narr": "레나도는 / 역대 최악의 외국인 중 / +몇 위일까요?",
+   "gapAfter": 0.3
+  }
+ ]
+}
