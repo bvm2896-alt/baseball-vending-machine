@@ -4,7 +4,7 @@ rem Move finished-video files (7+ days old) from git to Google Drive, then erase
 rem Run on the PC that has the Google Drive folder (home). Asks Y before changing anything.
 cd /d "%~dp0"
 set SYS=
-for /d %%D in (*) do if exist "%%D\run_daily.py" set SYS=%%D
+for /f "delims=" %%D in ('dir /b /ad') do if exist "%%D\run_daily.py" set SYS=%%D
 if "%SYS%"=="" (if exist "run_daily.py" (set SYS=.) else (echo run_daily.py not found & pause & exit /b))
 cd /d "%SYS%"
 set GITOK=0

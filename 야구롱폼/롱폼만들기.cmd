@@ -4,7 +4,7 @@ rem Build every longform of the latest date (e.g. _longform and _longform2), one
 rem run_daily.py does not handle the longform series, so build.py is called directly.
 cd /d "%~dp0.."
 set SYS=
-for /d %%D in (*) do if exist "%%D\run_daily.py" set SYS=%%D
+for /f "delims=" %%D in ('dir /b /ad') do if exist "%%D\run_daily.py" set SYS=%%D
 if "%SYS%"=="" (echo run_daily.py not found ^& pause ^& exit /b)
 cd /d "%SYS%"
 python -X utf8 tools\long_build.py --long %*
