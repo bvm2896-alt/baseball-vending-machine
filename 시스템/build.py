@@ -442,22 +442,22 @@ def prep(ep, ep_path=None):
     if ep_path:
         io.open(W('current.txt'), 'w', encoding='utf-8').write(ep_key(ep_path))
         voice_dir(ep_key(ep_path))
-    vf = ep.get('voiceFrom') or {}
-    if ep_path and vf.get('ep'):
-        # 10/2 컷 쇼츠: 롱폼에서 이미 만든 음성을 줄 번호를 바꿔 복사(대사가 같은 줄만) → tts.py 는 새 줄만 합성
-        src_dir, dst_dir, cp = voice_dir(vf['ep']), voice_dir(ep_key(ep_path)), 0
-        same_v = voice_same(src_dir, dst_dir)
-        rd = lambda f: io.open(f, encoding='utf-8').read().strip() if os.path.exists(f) else None
-        for j, i in enumerate((vf.get('lines') or []) if same_v else []):
-            if i is None or j >= len(lines): continue
-            s3, st_ = os.path.join(src_dir, f'{int(i):02d}.mp3'), os.path.join(src_dir, f'{int(i):02d}.txt')
-            if not os.path.exists(s3) or rd(st_) != lines[j]: continue
-            if rd(os.path.join(dst_dir, f'{j:02d}.txt')) == lines[j] and os.path.exists(os.path.join(dst_dir, f'{j:02d}.mp3')): continue
-            for ext in ('.mp3', '.txt', '.segs.json', '.tempo'):   # 10/8: .tempo = 그 음성의 타입캐스트 배속
-                f = os.path.join(src_dir, f'{int(i):02d}{ext}')
-                if os.path.exists(f): shutil.copyfile(f, os.path.join(dst_dir, f'{j:02d}{ext}'))
-            cp += 1
-        print(f'롱폼 음성 재사용: {cp}줄 복사 ({vf["ep"]} → {ep_key(ep_path)})')
+    for vf in [x for x in (ep.get('voiceFrom'), ep.get('voiceFrom2')) if x]:   # 12/1: voiceFrom2 = 둘째 원본(컷1에서 만든 첫 줄·끝 줄 음성을 컷2~10이 복사 — 재합성 0)
+      if ep_path and vf.get('ep'):
+          # 10/2 컷 쇼츠: 롱폼에서 이미 만든 음성을 줄 번호를 바꿔 복사(대사가 같은 줄만) → tts.py 는 새 줄만 합성
+          src_dir, dst_dir, cp = voice_dir(vf['ep']), voice_dir(ep_key(ep_path)), 0
+          same_v = voice_same(src_dir, dst_dir)
+          rd = lambda f: io.open(f, encoding='utf-8').read().strip() if os.path.exists(f) else None
+          for j, i in enumerate((vf.get('lines') or []) if same_v else []):
+              if i is None or j >= len(lines): continue
+              s3, st_ = os.path.join(src_dir, f'{int(i):02d}.mp3'), os.path.join(src_dir, f'{int(i):02d}.txt')
+              if not os.path.exists(s3) or rd(st_) != lines[j]: continue
+              if rd(os.path.join(dst_dir, f'{j:02d}.txt')) == lines[j] and os.path.exists(os.path.join(dst_dir, f'{j:02d}.mp3')): continue
+              for ext in ('.mp3', '.txt', '.segs.json', '.tempo'):   # 10/8: .tempo = 그 음성의 타입캐스트 배속
+                  f = os.path.join(src_dir, f'{int(i):02d}{ext}')
+                  if os.path.exists(f): shutil.copyfile(f, os.path.join(dst_dir, f'{j:02d}{ext}'))
+              cp += 1
+          print(f'롱폼 음성 재사용: {cp}줄 복사 ({vf["ep"]} → {ep_key(ep_path)})')
     vr = ep.get('voiceRemap') or []
     if ep_path and any(x is not None for x in vr):
         # 10/8 밤: 같은 편 안에서 줄 순서만 바꿨을 때 — 옛 번호의 음성(대사가 같은 것만)을 새 번호로 옮긴다(재합성·크레딧 0).
