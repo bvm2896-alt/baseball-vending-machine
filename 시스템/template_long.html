@@ -7049,7 +7049,7 @@ const MG = (() => {
         const tx = gx - X, ty = gy + (y - 430) * gsc - y;
         if (q > 0) o += `<div class="ab" style="left:${X}px;top:${y.toFixed(1)}px;transform-origin:left top;transform:translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${gsc.toFixed(3)});opacity:${c01(q * 2).toFixed(3)}">${STAMPBOX(z, c, fs, q)}</div>`; }
       else if (z.type === 'steps') { const its = z.items || [], fs = tight ? 46 : 58, rh = fs + (tight ? 22 : 30), dw = Math.max(...grp.flatMap(x => (x.viz || []).filter(v => v.type === 'steps').flatMap(v => (v.items || []).map(w => WL(w.d) * 34 + 14))), 130);
-        const qs = its.map(x => q1 != null ? q1 : (x.at ?? 0) >= 50 ? 0 : had(z) && (pr.viz || []).some(v => (v.items || []).some(w => JJ(w) === JJ(x))) ? 1 : AT(s, x.at ?? 0, .5, 1));
+        const qs = its.map(x => q1 != null ? q1 : (x.at ?? 0) >= 50 ? 0 : keepN && pr.type === s.type && (pr.viz || []).some(v => v.type === 'steps' && (v.items || []).some(w => w.d === x.d && w.t === x.t && (w.at ?? 0) < 50)) ? 1 : AT(s, x.at ?? 0, .5, 1));
         let last = -1; qs.forEach((q, k) => { if (q > 0) last = k; });
         if (last > 0) { const lp = (last - 1 + e4(qs[last])) * rh; o += `<div class="ab" style="left:${X + dw + 25}px;top:${y + rh / 2 - 6}px;width:3px;height:${lp.toFixed(1)}px;background:linear-gradient(${BLU},${GOLD})"></div>`; }
         its.forEach((x, k) => { const q = qs[k], c = x.c === 'bad' ? REDC : x.c === 'gold' ? GOLD : x.c === 'good' ? GRN : TX;
